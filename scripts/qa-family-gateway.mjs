@@ -11,6 +11,46 @@ import {checkBackup,previewMerge,SyncPreflightError} from './qa-family-merge-pre
 import {previewThreeWay} from './qa-family-threeway.mjs';
 
 const MAX_BODY=1024*1024;
+// Synthetic localhost only. Compare VALIDATED backup content, not JSON wire
+// order or export timestamps. This is NOT a signature, authorization or origin
+// check: /qa/snapshot must still validate token, If-Match and SHA-256 first.
+function canonicalValue(value){
+ // Explicit type tags prevent confusing a nested object with a lookalike
+ // array of key/value pairs. Preserve all internal array positions.
+ if(Array.isArray(value))return ['array',value.map(canonicalValue)];
+ if(value&&typeof value==='object')
+  return ['object',Object.keys(value).sort().map(key=>[key,canonicalValue(value[key])])];
+ return [value===null?'null':typeof value,value];
+}
+// A backup SHA-256 is only a checksum; it does NOT authenticate origin.
+// Nevertheless, once an opaque provenance/schema marker is present in a
+// synthetic family ledger it must not silently disappear, appear or change
+// via append-only merge. Known mutable payload/count/time fields are excluded.
+function sameOpaqueBackupMarkers(left,right){
+ const mutable=new Set(['integrity','exportedAt','records','photos',
+  'backupSummary','photosOmitted']);
+ function marker(doc){
+  return JSON.stringify(canonicalValue(Object.fromEntries(
+   Object.entries(doc).filter(([key])=>!mutable.has(key)))));
+ }
+ return marker(left)===marker(right);
+}
+function sameVerifiedBackupContent(left,right){
+ if(!left||!right)return false;
+ // A malformed timestamp is NOT a transport-only difference.
+ if((left.exportedAt!==undefined&&typeof left.exportedAt!=='string')||
+    (right.exportedAt!==undefined&&typeof right.exportedAt!=='string'))return false;
+ function normalized(doc){
+  // Only integrity (which was validated separately) and export time are
+  // non-content fields. Unknown fields and provenance markers stay significant.
+  const {integrity,exportedAt,...content}=doc;
+  // Records are an ID-indexed set. Internal retry/observation array order is
+  // meaningful and deliberately NOT reordered.
+  content.records=[...content.records].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  return JSON.stringify(canonicalValue(content));
+ }
+ return normalized(left)===normalized(right);
+}
 function reply(res,status,payload,extra={}){
  res.writeHead(status,{
   'content-type':'application/json; charset=utf-8',
@@ -152,6 +192,15 @@ export async function createIsolatedQaFamilyGateway(options={}){
  if(process.env.QA_SYNTHETIC_FAMILY_ONLY!=='1')
   throw Error('QA_ONLY: explicit QA_SYNTHETIC_FAMILY_ONLY=1 required');
  const storage=createTestStorage(options),accounts=storage.accounts,tokens=new Map();
+ // Ephemeral synthetic gateway identity: a restarted server at the same port
+ // is not automatically the same account authority.
+ const gatewayInstanceId=randomBytes(24).toString('hex');
+ // Once a synthetic family is deleted, do not let a DIFFERENT newly
+ // registered account inherit its old browser-bound identity while this
+ // gateway instance remains alive. A new instance has a new browser pin.
+ // Bounded test-only tombstones are NOT forensic deletion or real auth.
+ const deletedFamilyNames=new Set();
+ const MAX_DELETED_FAMILY_NAMES=256;
  // QA33: bounded synthetic login-attempt rate limiting and session exhaustion.
  // Still NOT secure hosting/authentication for actual families.
  const clock=typeof options.now==='function'?options.now:Date.now;
@@ -187,6 +236,30 @@ export async function createIsolatedQaFamilyGateway(options={}){
   for(const [key,item] of next)loginAttempts.set(key,item);
  }
  const server=createServer(async(req,res)=>{
+  // Synthetic test seam only: the real HTTP request reaches this loopback
+  // gateway and revokes its token, but the acknowledgement can be held.
+  // Never enabled by the production app or by default.
+  if(req.url==='/qa/logout'&&req.method==='POST'&&typeof options.holdLogoutAck==='function'){
+   const originalEnd=res.end.bind(res);
+   res.end=(...args)=>{
+    Promise.resolve().then(()=>options.holdLogoutAck()).then(
+     ()=>originalEnd(...args),
+     ()=>originalEnd(...args)
+    );
+    return res;
+   };
+  }
+  // Synthetic-only HTTP failure seam: persist the PUT before withholding its ACK.
+  // This never changes stored records or enables an operational endpoint.
+  if(req.url==='/qa/snapshot'&&req.method==='PUT'&&typeof options.holdSnapshotPutAck==='function'){
+   const originalEnd=res.end.bind(res);
+   res.end=(...args)=>{
+    Promise.resolve().then(()=>options.holdSnapshotPutAck()).then(
+     ()=>originalEnd(...args),()=>originalEnd(...args)
+    );
+    return res;
+   };
+  }
   try{
    reap();
    if(!req.socket.remoteAddress||!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress))
@@ -211,6 +284,10 @@ export async function createIsolatedQaFamilyGateway(options={}){
     const {familyKey,password}=await jsonBody(req);
     if(!isQaFamilyKey(familyKey)||!safePassword(password))throw reject(422,'SYNTHETIC_CREDENTIALS_ONLY');
     if(accounts.has(familyKey))throw reject(409,'ALREADY_REGISTERED');
+    if(deletedFamilyNames.has(familyKey))
+     throw reject(409,'DELETED_FAMILY_KEY_RESERVED_IN_GATEWAY');
+    if(deletedFamilyNames.size>=MAX_DELETED_FAMILY_NAMES)
+     throw reject(429,'SYNTHETIC_REGISTRATION_LIMIT');
     // Bound both ephemeral and encrypted QA account stores consistently.
     if(accounts.size>=100)throw reject(429,'SYNTHETIC_FAMILY_CAPACITY');
     const salt=randomBytes(16);
@@ -240,7 +317,7 @@ export async function createIsolatedQaFamilyGateway(options={}){
     if(count>=MAX_SESSIONS)throw reject(429,'SESSION_LIMIT_REACHED');
     const token=randomBytes(32).toString('hex');
     tokens.set(token,{familyKey,expiresAt:clock()+600000});
-    return reply(res,200,{token,expiresInSeconds:600,qaOnly:true,cloudReady:false});
+    return reply(res,200,{token,expiresInSeconds:600,gatewayInstanceId,qaOnly:true,cloudReady:false});
    }
    if(req.url==='/qa/logout'&&req.method==='POST'){
     const bearer=req.headers.authorization;
@@ -323,6 +400,7 @@ export async function createIsolatedQaFamilyGateway(options={}){
     const nextAttempts=new Map(loginAttempts);nextAttempts.delete(session.familyKey);
     storage.persist(candidate,nextAttempts); // Failure preserves family and limiter.
     accounts.delete(session.familyKey);
+    deletedFamilyNames.add(session.familyKey);
     loginAttempts.delete(session.familyKey);
     for(const [sessionToken,entry] of tokens){
      if(entry.familyKey===session.familyKey)tokens.delete(sessionToken);
@@ -408,7 +486,27 @@ export async function createIsolatedQaFamilyGateway(options={}){
     try{checkBackup(doc)}catch(err){
      throw reject(422,err instanceof SyncPreflightError?err.code:'INVALID_BACKUP');
     }
-    if(acct.snapshot){
+    // Do not accept a newly signed but invalid export date/count label.
+    // A false count or type could mislead a parent even if photo bytes survive.
+    if(doc.exportedAt!==undefined&&
+       (typeof doc.exportedAt!=='string'||!Number.isFinite(Date.parse(doc.exportedAt))))
+     throw reject(422,'INVALID_EXPORT_TIMESTAMP');
+    if(doc.backupSummary!==undefined&&(
+       !doc.backupSummary||typeof doc.backupSummary!=='object'||
+       Array.isArray(doc.backupSummary)||
+       !Number.isSafeInteger(doc.backupSummary.recordCount)||
+       !Number.isSafeInteger(doc.backupSummary.photoCount)||
+       doc.backupSummary.recordCount!==doc.records.length||
+       doc.backupSummary.photoCount!==Object.keys(doc.photos).length))
+     throw reject(422,'INVALID_BACKUP_SUMMARY');
+    if(acct.snapshot&&!sameOpaqueBackupMarkers(acct.snapshot,doc))
+     throw reject(409,'OPAQUE_BACKUP_MARKER_CHANGED');
+    // A freshly signed backup may serialize objects/record IDs in another
+    // order or carry a later exportedAt while containing exactly the same
+    // photos, student explanations and parent observations. Avoid a false
+    // merge conflict, but never relax either digest or CAS authorization.
+    const sameContent=!!acct.snapshot&&sameVerifiedBackupContent(acct.snapshot,doc);
+    if(acct.snapshot&&!sameContent){
      let plan;
      try{plan=previewMerge(acct.snapshot,doc)}
      catch(err){throw reject(409,err instanceof SyncPreflightError?err.code:'MERGE_PREVIEW_FAILED')}
@@ -423,6 +521,11 @@ export async function createIsolatedQaFamilyGateway(options={}){
     if(!fresh||fresh.revision!==oldRev
        ||tokens.get(bearer.slice(7))!==session||session.expiresAt<=clock())
      throw reject(409,'STALE_OR_REVOKED_SESSION');
+    // After the final session/CAS recheck, a semantically identical validated
+    // backup is a read-only no-op (even if the wire/key/record order differs).
+    if(fresh.snapshot&&sameVerifiedBackupContent(fresh.snapshot,doc))
+     return reply(res,200,{stored:true,revision:fresh.revision,unchanged:true,
+      qaOnly:true},{etag:'"'+fresh.revision+'"'});
     const previous=fresh.snapshot?{revision:fresh.revision,snapshot:fresh.snapshot}:null;
     const saved={...fresh,snapshot:structuredClone(doc),revision:oldRev+1,
       history:[...(fresh.history||[]),...(previous?[previous]:[])].slice(-12)};
