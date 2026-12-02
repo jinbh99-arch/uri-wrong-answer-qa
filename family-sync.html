@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>우리아이 오답노트 · 가족 동기화</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;background:#f7f8fc;color:#19213b}
+*{box-sizing:border-box}body{margin:0}main{max-width:560px;margin:4vh auto;padding:24px}
+header{margin-bottom:18px}.tag{display:inline-block;font-weight:700;color:#235bb6;background:#e8efff;border-radius:20px;padding:6px 12px;font-size:13px}
+h1{font-size:clamp(23px,6vw,31px);line-height:1.3;margin:12px 0}p{line-height:1.7;color:#3e4864}
+article{background:white;border:1px solid #e0e6f1;border-radius:17px;padding:25px;box-shadow:0 5px 30px rgba(31,45,87,.06);margin-bottom:18px}
+button{display:flex;justify-content:center;align-items:center;gap:12px;width:100%;min-height:48px;margin-top:12px;border-radius:9px;padding:11px 17px;background:#174ea6;color:white;border:1px solid #174ea6;font:600 16px/1.5 inherit;cursor:pointer}
+button.secondary{background:white;color:#174ea6}button:disabled{opacity:.45;cursor:not-allowed}
+.status{margin:14px 0;padding:15px;border-radius:10px;background:#eef3fb;color:#233957;line-height:1.7;min-height:40px;white-space:pre-wrap}
+.status[data-error=true]{background:#fff0ec;color:#923529}
+.small{font-size:14px}.muted{color:#626e85}
+footer{margin:24px 0;text-align:center;font-size:14px}
+a{color:#174ea6}
+.notice{background:#fff8e6;border:1px solid #f0dca0;border-radius:10px;padding:12px;font-size:14px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">가족 기기 동기화 (사진 제외)</span>
+<h1>우리아이 오답노트<br>가족 동기화</h1>
+<p>구글 계정으로 로그인하면, 오답 텍스트·풀이·메모·복습 이력을 다른 기기와 주고받을 수 있습니다. <strong>사진은 이 기능에 포함되지 않고 각 기기에만 남습니다.</strong></p>
+</header>
+
+<div class="notice">이 기기에 등록된 기록을 "올리기"로 보내고, 다른 기기에서 "받기"를 누르면 그 기기에 없던 기록만 추가됩니다. 어느 쪽 기기의 기록도 자동으로 지워지지 않습니다.</div>
+
+<article aria-label="로그인">
+<h2>1. 로그인</h2>
+<p class="small" id="who">로그인 상태 확인 중…</p>
+<button id="login" type="button" disabled><span aria-hidden="true">G</span> 구글 계정으로 로그인</button>
+<button id="logout" class="secondary" type="button" disabled>로그아웃</button>
+</article>
+
+<article aria-label="동기화">
+<h2>2. 동기화</h2>
+<button id="pull" type="button" disabled>☁️ → 📱 클라우드에서 받기 (추가 병합만)</button>
+<button id="push" type="button" disabled>📱 → ☁️ 이 기기 기록을 클라우드에 올리기</button>
+<p id="status" class="status" role="status" aria-live="polite">로그인 후 이용할 수 있습니다.</p>
+</article>
+
+<footer><a href="./">← 오답노트로 돌아가기</a></footer>
+</main>
+<script type="module">
+import { familySync } from './scripts/family-sync-client.mjs';
+
+const $ = (id) => document.getElementById(id);
+function setStatus(msg, isError = false) {
+  $('status').textContent = msg;
+  $('status').dataset.error = String(isError);
+}
+async function refreshWho() {
+  const email = await familySync.getUserEmail();
+  const loggedIn = !!email;
+  $('who').textContent = loggedIn ? ('로그인됨: ' + email) : '로그인되지 않음';
+  $('login').disabled = loggedIn;
+  $('logout').disabled = !loggedIn;
+  $('pull').disabled = !loggedIn;
+  $('push').disabled = !loggedIn;
+  return loggedIn;
+}
+
+$('login').addEventListener('click', async () => {
+  try { await familySync.signInWithGoogle(); } catch (e) { setStatus('로그인 시작 실패: ' + e.message, true); }
+});
+$('logout').addEventListener('click', async () => {
+  await familySync.signOut();
+  await refreshWho();
+  setStatus('로그아웃했습니다.');
+});
+$('pull').addEventListener('click', async () => {
+  $('pull').disabled = true;
+  try {
+    const r = await familySync.pullAndMerge();
+    setStatus(`클라우드 기록 ${r.records}건 확인 · 이 기기에 새로 추가된 기록 ${r.added}건 (나머지는 이미 있어 건드리지 않음)`);
+  } catch (e) {
+    const msg = e.message === 'GUARDIAN_NOT_VERIFIED'
+      ? '아직 보호자로 확인되지 않은 계정입니다. 설정 안내에 따라 먼저 확인 절차를 완료하세요.'
+      : ('받기 실패: ' + e.message);
+    setStatus(msg, true);
+  } finally { $('pull').disabled = false; }
+});
+$('push').addEventListener('click', async () => {
+  $('push').disabled = true;
+  try {
+    const current = await familySync.currentRevision();
+    const r = await familySync.push(current);
+    if (r.conflict) {
+      setStatus('다른 기기가 먼저 올렸습니다 — 먼저 "받기"로 그 내용을 합친 뒤 다시 올려주세요.', true);
+    } else {
+      setStatus(`이 기기의 기록 ${r.count}건을 클라우드에 올렸습니다 (버전 ${r.revision}).`);
+    }
+  } catch (e) {
+    const msg = e.message === 'GUARDIAN_NOT_VERIFIED'
+      ? '아직 보호자로 확인되지 않은 계정입니다. 설정 안내에 따라 먼저 확인 절차를 완료하세요.'
+      : ('올리기 실패: ' + e.message);
+    setStatus(msg, true);
+  } finally { $('push').disabled = false; }
+});
+
+refreshWho().then((loggedIn) => { if (loggedIn) setStatus('로그인 확인됨. 받기/올리기를 눌러보세요.'); });
+</script>
+</body>
+</html>
