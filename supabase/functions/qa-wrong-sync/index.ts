@@ -95,7 +95,8 @@ Deno.serve(async (req) => {
 
     // 2) service_role로 RLS를 우회해 "이 사람이 외부 검증된 보호자인가"를 직접 조회.
     //    브라우저가 보낸 family_id는 절대 쓰지 않고, 서버가 DB에서 직접 찾는다.
-    const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+    // guardian_memberships / family_snapshots 테이블은 public이 아니라 qa44 스키마에 있다.
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false }, db: { schema: 'qa44' } });
     const membership = await admin
       .from('guardian_memberships')
       .select('family_id,revoked_at,verification_source,verified_at,consent_verified_at')
