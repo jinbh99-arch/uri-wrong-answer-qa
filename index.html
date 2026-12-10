@@ -336,6 +336,20 @@ body{font-family:Pretendard,system-ui,-apple-system,'Noto Sans KR',sans-serif}
 .u-under .u-note{margin:12px 0 0;padding:10px 14px;border:1px solid #D0DBFF;border-radius:12px;background:#F5F7FF;color:#33415C;font-size:13px;line-height:1.55}
 .u-under .u-note a{color:#3B5BDB;font-weight:700}
 .u-under .v218-mode-switch{margin:10px 0 0}
+#storage-banner:not(.urgent){background:#F5F7FF;color:#33415C;border:1px solid #D0DBFF;font-size:13px;line-height:1.55;margin:12px 0 0}
+.u-hero{padding:14px 0 2px;display:flex;flex-direction:column;gap:6px}
+.u-hero-pic{width:100%;border-radius:20px;overflow:hidden}
+.u-hero-pic img{display:block;width:100%;height:260px;object-fit:cover;object-position:50% 40%}
+@media(min-width:460px){.u-hero-pic img{height:300px}}@media(min-width:900px){.u-hero-pic img{height:320px}}
+.u-hero h2{font-size:clamp(20px,5.6vw,30px);font-weight:800;line-height:1.26;margin:8px 0 2px;color:#191F28}
+.u-hero .why{color:#333D4B;font-size:14px;line-height:1.5;margin:4px 0}
+.u-flow{list-style:none;padding:0;margin:14px 0 18px;display:grid;gap:8px}
+@media(min-width:760px){.u-flow{grid-template-columns:repeat(3,1fr)}}
+.u-flow li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #E5E8EB;border-radius:14px;padding:12px 14px;font-size:14px;color:#5F6B7A;line-height:1.45}
+.u-flow li>b{flex:none;width:28px;height:28px;border-radius:50%;background:#3B5BDB;color:#fff;display:grid;place-items:center;font-size:14px}
+.u-flow strong{display:block;color:#191F28;font-size:15.5px;margin-bottom:2px}
+.u-flow a{font-weight:700;color:#3B5BDB;white-space:nowrap}
+body.v218-child .u-flow a{display:none}
 .u-topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .u-brand2{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:700;color:#8B95A1;text-decoration:none;white-space:nowrap;order:0}
 .u-brand2 span{width:9px;height:9px;border-radius:3px;background:#C5CDD8;display:inline-block}
@@ -348,8 +362,7 @@ body.v08-adding .u-tag,body.v08-adding .u-note{display:none}
 <body>
 <a class="qa16-skip" href="#qa-main">본문 학습 영역으로 바로가기</a>
 <header class="u-top"><div class="u-wrap"><div class="u-topbar"><a class="u-brand2" href="/"><span aria-hidden="true"></span>우리아이레벨테스트</a><a class="u-brandwrap" href="./"><h1 class="u-brand">우리아이 오답노트</h1><span class="u-tag">틀린 문제를 기록하고 다시 풀기</span></a></div><nav aria-label="주요 메뉴"><button aria-current="page" data-route="home" id="nav-home">🏠 홈</button><button data-route="add" id="nav-add">📷 오답 등록</button><button data-route="records" id="nav-records">🗂 오답 목록</button><button data-route="concepts" id="nav-concepts">🌳 수학 개념 시범</button><button data-route="settings" id="nav-settings">⚙️ 설정</button></nav></div></header>
-<div class="u-wrap u-under"><div role="note" class="u-note">🔒 기록과 사진은 이 기기(브라우저)에만 저장되고 서버로 보내지 않아요. 가끔 백업해 주세요. 같은 기기라면 개념을 정한 수학 오답이 레벨테스트 <a href="/report.html">부모 보고서</a>에도 함께 보여요.</div>
-<div class="v218-mode-switch" role="group" aria-label="화면 보기 전환">
+<div class="u-wrap u-under"><div class="v218-mode-switch" role="group" aria-label="화면 보기 전환">
  <span class="v218-mode-label">화면 선택</span>
  <button id="v218-parent-mode" type="button" aria-pressed="true">👨‍👩‍👧 부모 화면</button>
  <button id="v218-child-mode" type="button" aria-pressed="false">🧩 아이 학습 화면</button>
@@ -357,7 +370,7 @@ body.v08-adding .u-tag,body.v08-adding .u-note{display:none}
 </div>
 </div>
 
-<main id="qa-main" tabindex="-1"><div class="banner" id="storage-banner" role="status">기록은 이 브라우저에만 저장됩니다. 저장소 상태를 확인하고 있습니다.</div>
+<main id="qa-main" tabindex="-1"><div class="banner" id="storage-banner" role="status">🔒 기록은 이 기기(브라우저)에만 저장됩니다. 저장소 상태를 확인하고 있어요.</div>
 <section id="v220-rescue-panel" class="card hide" aria-labelledby="v220-rescue-title" role="region">
  <h2 id="v220-rescue-title">🛟 기존 저장소 원본 보관 · 복구 지원</h2>
  <p class="small">예전 기록에 문제가 있어 자동 이전이 중단된 경우에만 표시됩니다. <strong>이 기능은 자료를 읽기만 하고 저장소를 수정·초기화하지 않습니다.</strong> 원본 문자 자료와 사진의 바이트를 별도 JSON으로 내보냅니다.</p>
@@ -370,23 +383,10 @@ body.v08-adding .u-tag,body.v08-adding .u-note{display:none}
 </section>
 <section data-page="" id="page-home">
 
-<div class="wn-hero" role="presentation">
-<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<circle cx="60" cy="60" r="58" fill="#e4edff"/>
-<rect x="28" y="40" width="64" height="46" rx="6" fill="#fff" stroke="#9db6ea" stroke-width="2.5"/>
-<line x1="60" y1="46" x2="60" y2="84" stroke="#c9d8f5" stroke-width="2"/>
-<path d="M32 46c8-4 18-4 26 2" fill="none" stroke="#6f93e6" stroke-width="2.5" stroke-linecap="round"/>
-<path d="M32 58c8-4 18-4 26 2" fill="none" stroke="#6f93e6" stroke-width="2.5" stroke-linecap="round"/>
-<path d="M88 46c-8-4-18-4-26 2" fill="none" stroke="#f0b94e" stroke-width="2.5" stroke-linecap="round"/>
-<path d="M88 58c-8-4-18-4-26 2" fill="none" stroke="#f0b94e" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="90" cy="34" r="15" fill="#ffd77a"/>
-<path d="M83 34l5 5 9-10" fill="none" stroke="#7a4e05" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-<div>
-<h2>오늘 틀린 문제, 바로 기록해볼까요?</h2>
-<p>사진을 찍거나 간단히 적어두면, 나중에 다시 풀어보고 얼마나 이해했는지 확인할 수 있어요.</p>
-</div>
-</div>
+<section class="u-hero" aria-labelledby="u-hero-title"><div class="u-hero-pic"><img src="/assets/img/banners/banner-find_v1.webp" width="1200" height="675" alt="아이가 돋보기로 책을 살펴보며 공부하는 모습" loading="eager"></div>
+<h2 id="u-hero-title">틀린 문제, 다시 풀면 우리 아이 것이 돼요</h2>
+<p class="why">사진이나 글로 남겨 두고, 며칠 뒤 다시 풀고, 막힌 개념을 찾아 집에서 도와주세요.</p></section>
+<ol class="u-flow" aria-label="오답노트 순서"><li><b>1</b><span><strong>기록</strong>틀린 문제를 사진이나 글로 남겨요</span></li><li><b>2</b><span><strong>다시 풀기</strong>며칠 뒤 아이가 다시 풀어 봐요</span></li><li><b>3</b><span><strong>개념 찾기</strong>막힌 개념을 레벨테스트 <a href="/report.html">부모 보고서 →</a>에서 함께 봐요</span></li></ol>
 
 <div class="v08-start" aria-labelledby="v08-start-title">
  <span class="v08-badge">가장 먼저 할 일</span>
@@ -403,7 +403,7 @@ body.v08-adding .u-tag,body.v08-adding .u-note{display:none}
 <div class="v09-runtime" id="v09-runtime-card" aria-live="polite">
   <h2>🌐 실제 웹주소 · 사진 저장 상태</h2>
   <p id="v09-runtime-status">접속 주소와 브라우저 저장 기능을 확인하는 중입니다.</p>
-  <p>ChatGPT의 파일 미리보기 링크는 공개 웹사이트 주소가 아닙니다. <strong>Netlify 등으로 배포한 HTTPS 주소</strong>에서 사용하세요. 기록은 로그인 계정이 아니라 현재 브라우저에만 저장됩니다.</p>
+  <p>기록은 로그인 계정이 아니라 지금 쓰는 브라우저에만 저장됩니다.</p>
   <a href="./check.html" id="v09-diagnostic-link">📷 사진·저장 기능 별도 진단하기 →</a>
 </div>
 <section class="card v218-parent-only" id="v225-samples" aria-labelledby="v225-samples-title">
@@ -736,7 +736,7 @@ async function migrateLegacy(){
  }finally{legacy?.close()}
 }
 let v219StorageGuardReason='';
-async function init(){db=await openDb();storageOk=!!db;$('storage-state').textContent=storageOk?'저장소 연결: IndexedDB (이 브라우저에만 저장)':'저장소 이용 불가: 이 환경에서 기록이 보존되지 않습니다';$('storage-state').className=storageOk?'small':'notice';if(db){try{await restoreState();await v221InspectLiveSafety();await migrateLegacy();await restoreState();await v221InspectLiveSafety();await inspectPersistMarker()}catch(e){storageOk=false;v219StorageGuardReason=String(e?.message||e).slice(0,170);notify('이전 기록 안전 이전 또는 저장소 점검 실패: 기록 저장을 중단했습니다.');const reason=$('storage-state');reason.textContent='저장 차단: '+v219StorageGuardReason+' · 이전 원본은 보존됩니다.';reason.className='notice'}}const status=$('storage-banner');if(!storageOk){$('v220-rescue-panel').classList.toggle('hide',!v219StorageGuardReason);status.textContent=v219StorageGuardReason?'⚠️ 기존 기록 보호 검사가 실패하여 새 저장을 잠시 막았습니다. 이전 원본은 삭제하거나 수정하지 않았습니다. 자동으로 일부만 이전하지 않습니다.':'⚠️ 저장 기능이 차단된 미리보기 환경입니다. 촬영 버튼은 보여도 오답 저장은 되지 않습니다. HTML을 일반 브라우저 또는 HTTPS 사이트에서 실행해야 합니다.';status.classList.add('urgent');$('v08-no-storage').dataset.show='true';$('v08-no-storage').textContent=v219StorageGuardReason?'기존 기록 검사 오류: '+v219StorageGuardReason+' · 이전 원본은 보존됩니다. 자동 재시도 전에 이전 자료를 백업하고 검사해야 합니다.':'현재 이 브라우저에서는 저장소(IndexedDB)를 열지 못했습니다. 사진을 고르더라도 기록을 보관할 수 없습니다. 일반 브라우저/HTTPS 주소에서 실행해 주세요.'}else status.textContent='오답과 사진은 이 브라우저에만 보관됩니다. OCR(사진 글자 읽기)은 따로 동의해야 쓰는 시범 기능이며, 로그인은 아직 없습니다.';populate();$('concept-select').value='math.fraction.add.diff_den';
+async function init(){db=await openDb();storageOk=!!db;$('storage-state').textContent=storageOk?'저장소 연결: IndexedDB (이 브라우저에만 저장)':'저장소 이용 불가: 이 환경에서 기록이 보존되지 않습니다';$('storage-state').className=storageOk?'small':'notice';if(db){try{await restoreState();await v221InspectLiveSafety();await migrateLegacy();await restoreState();await v221InspectLiveSafety();await inspectPersistMarker()}catch(e){storageOk=false;v219StorageGuardReason=String(e?.message||e).slice(0,170);notify('이전 기록 안전 이전 또는 저장소 점검 실패: 기록 저장을 중단했습니다.');const reason=$('storage-state');reason.textContent='저장 차단: '+v219StorageGuardReason+' · 이전 원본은 보존됩니다.';reason.className='notice'}}const status=$('storage-banner');if(!storageOk){$('v220-rescue-panel').classList.toggle('hide',!v219StorageGuardReason);status.textContent=v219StorageGuardReason?'⚠️ 기존 기록 보호 검사가 실패하여 새 저장을 잠시 막았습니다. 이전 원본은 삭제하거나 수정하지 않았습니다. 자동으로 일부만 이전하지 않습니다.':'⚠️ 저장 기능이 차단된 미리보기 환경입니다. 촬영 버튼은 보여도 오답 저장은 되지 않습니다. HTML을 일반 브라우저 또는 HTTPS 사이트에서 실행해야 합니다.';status.classList.add('urgent');$('v08-no-storage').dataset.show='true';$('v08-no-storage').textContent=v219StorageGuardReason?'기존 기록 검사 오류: '+v219StorageGuardReason+' · 이전 원본은 보존됩니다. 자동 재시도 전에 이전 자료를 백업하고 검사해야 합니다.':'현재 이 브라우저에서는 저장소(IndexedDB)를 열지 못했습니다. 사진을 고르더라도 기록을 보관할 수 없습니다. 일반 브라우저/HTTPS 주소에서 실행해 주세요.'}else status.textContent='🔒 오답과 사진은 이 기기(브라우저)에만 저장되고 서버로 보내지 않아요. 가끔 백업해 주세요. 사진 글자 읽기(OCR)는 따로 동의해야 쓰는 시범 기능이에요.';populate();$('concept-select').value='math.fraction.add.diff_den';
 const protocol=window.location.protocol;
 const runtime=$('v09-runtime-status');
 if(v219StorageGuardReason) runtime.textContent='⚠️ 브라우저 연결 문제가 아니라 기존 자료 안전 이전/저장소 점검에 실패했습니다. 자동 저장을 차단했습니다.';
