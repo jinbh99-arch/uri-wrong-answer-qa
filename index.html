@@ -336,15 +336,18 @@ body{font-family:Pretendard,system-ui,-apple-system,'Noto Sans KR',sans-serif}
 .u-under .u-note{margin:12px 0 0;padding:10px 14px;border:1px solid #D0DBFF;border-radius:12px;background:#F5F7FF;color:#33415C;font-size:13px;line-height:1.55}
 .u-under .u-note a{color:#3B5BDB;font-weight:700}
 .u-under .v218-mode-switch{margin:10px 0 0}
-.svc-bar nav{background:transparent!important;border-bottom:0!important;overflow:visible!important;gap:2px!important}
+.u-topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.u-brand2{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:700;color:#8B95A1;text-decoration:none;white-space:nowrap;order:0}
+.u-brand2 span{width:9px;height:9px;border-radius:3px;background:#C5CDD8;display:inline-block}
+.u-brand2:hover{color:#3B5BDB}
+@media(max-width:640px){.u-topbar{gap:10px;flex-wrap:nowrap}.u-brand{font-size:17px}.u-brand2{font-size:14px}}
 body.v08-adding .u-tag,body.v08-adding .u-note{display:none}
 </style>
 <link rel="stylesheet" href="/assets/fonts/pretendard/pretendard_v1.3.9.css">
 </head>
 <body>
 <a class="qa16-skip" href="#qa-main">본문 학습 영역으로 바로가기</a>
-<div class="svc-bar" style="background:#F2F4F6;border-bottom:1px solid #E5E8EB;font-size:13.5px;line-height:1.2"><nav aria-label="서비스 선택" style="max-width:1040px;margin:0 auto;padding:6px 16px 0;display:flex;gap:2px"><a href="/" style="padding:8px 14px;font-weight:600;color:#4E5968;text-decoration:none">📝 우리아이레벨테스트</a><a href="/uri-wrong-answer-qa/" aria-current="true" style="padding:8px 14px;font-weight:800;color:#3B5BDB;background:#fff;text-decoration:none;border:1px solid #E5E8EB;border-bottom-color:#fff;border-radius:10px 10px 0 0;margin-bottom:-1px">📒 우리아이 오답노트</a></nav></div>
-<header class="u-top"><div class="u-wrap"><div class="u-topbar"><a class="u-brandwrap" href="./"><h1 class="u-brand">우리아이 오답노트</h1><span class="u-tag">틀린 문제를 기록하고, 개념을 찾아 다시 풀기</span></a></div><nav aria-label="주요 메뉴"><button aria-current="page" data-route="home" id="nav-home">🏠 홈</button><button data-route="add" id="nav-add">📷 오답 등록</button><button data-route="records" id="nav-records">🗂 오답 목록</button><button data-route="concepts" id="nav-concepts">🌳 수학 개념 시범</button><button data-route="settings" id="nav-settings">⚙️ 설정</button></nav></div></header>
+<header class="u-top"><div class="u-wrap"><div class="u-topbar"><a class="u-brand2" href="/"><span aria-hidden="true"></span>우리아이레벨테스트</a><a class="u-brandwrap" href="./"><h1 class="u-brand">우리아이 오답노트</h1><span class="u-tag">틀린 문제를 기록하고 다시 풀기</span></a></div><nav aria-label="주요 메뉴"><button aria-current="page" data-route="home" id="nav-home">🏠 홈</button><button data-route="add" id="nav-add">📷 오답 등록</button><button data-route="records" id="nav-records">🗂 오답 목록</button><button data-route="concepts" id="nav-concepts">🌳 수학 개념 시범</button><button data-route="settings" id="nav-settings">⚙️ 설정</button></nav></div></header>
 <div class="u-wrap u-under"><div role="note" class="u-note">🔒 기록과 사진은 이 기기(브라우저)에만 저장되고 서버로 보내지 않아요. 가끔 백업해 주세요. 같은 기기라면 개념을 정한 수학 오답이 레벨테스트 <a href="/report.html">부모 보고서</a>에도 함께 보여요.</div>
 <div class="v218-mode-switch" role="group" aria-label="화면 보기 전환">
  <span class="v218-mode-label">화면 선택</span>
