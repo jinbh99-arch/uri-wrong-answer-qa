@@ -1,10 +1,12 @@
-# 우리아이 오답노트 — v2.28 격리 QA (공개 시험용)
+# 우리아이 오답노트
 
-**이 저장소는 운영 서비스가 아닙니다.** 실제 아이 이름·학교명·사진·학습 기록을 입력하지 마세요. 합성 가상 자료만 사용합니다.
+우리아이레벨테스트(https://jinbh99-arch.github.io/)의 위 메뉴 **📒 오답노트**로 들어오는 학부모용 오답 기록 서비스입니다.
 
-- [시험용 학습 화면](https://jinbh99-arch.github.io/uri-wrong-answer-qa/)
+- [오답노트 바로가기](https://jinbh99-arch.github.io/uri-wrong-answer-qa/)
 - [격리 IndexedDB 진단](https://jinbh99-arch.github.io/uri-wrong-answer-qa/check.html)
-- 기존 운영 Netlify 서비스: **변경하지 않음**
+- 기록과 사진은 사용하는 기기(브라우저)의 IndexedDB에만 저장되고 서버로 보내지 않습니다. 브라우저 기록을 지우면 사라질 수 있으니 백업 기능을 쓰세요.
+- 같은 기기라면 수학 오답의 개념이 레벨테스트 부모 보고서·개념 테크트리에 함께 반영됩니다.
+- 기존 Netlify 서비스: 변경하지 않음
 
 ## 💾 개발 소스 자동 백업 (2026-11-08 적용)
 
