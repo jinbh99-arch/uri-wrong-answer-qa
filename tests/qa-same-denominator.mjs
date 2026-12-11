@@ -106,7 +106,7 @@ try{
  pass('재풀이·동일 분모 새 문제·기존 백업 호환 이력 저장');
 
  await page.locator('#nav-settings').click();
- const [download]=await Promise.all([page.waitForEvent('download',{timeout:20000}),page.locator('#export-json').click()]);
+ const [download]=await Promise.all([page.waitForEvent('download',{timeout:20000}),page.locator('#export-json').click().then(()=>page.locator('#wrong-backup-continue').click())]);
  const file=await download.path();
  const {readFile}=await import('node:fs/promises');
  const backup=JSON.parse(await readFile(file,'utf8'));

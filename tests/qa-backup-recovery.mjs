@@ -92,7 +92,7 @@ try{
  assert.equal(before.records[0].generalRetryHistory.length,1);
  pass('합성 사진·일반 재풀이·원본 데이터 초기 보존');
  await settings();
- const [download]=await Promise.all([page.waitForEvent('download',{timeout:30000}),page.locator('#export-json').click()]);
+ const [download]=await Promise.all([page.waitForEvent('download',{timeout:30000}),page.locator('#export-json').click().then(()=>page.locator('#wrong-backup-continue').click())]);
  downloadPath=await download.path();
  assert.ok(downloadPath,'Browser backup did not download');
  original=JSON.parse(await readFile(downloadPath,'utf8'));
@@ -117,7 +117,7 @@ try{
  // The export must fail closed with an unassociated local photograph, even if records remain valid.
  await mutatePhoto('add');
  const corrupted=await snapshot();assert.equal(corrupted.records.length,1);
- await page.locator('#export-json').click();
+ await page.locator('#export-json').click().then(()=>page.locator('#wrong-backup-continue').click());
  await page.waitForFunction(()=>document.querySelector('#v07-backup-result')?.textContent?.includes('전체 백업 생성 중단'),null,{timeout:20000});
  assert.deepEqual((await snapshot()).records,before.records,'Failed export mutated record');
  await mutatePhoto('remove');

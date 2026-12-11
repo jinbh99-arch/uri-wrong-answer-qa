@@ -109,7 +109,7 @@ try{
  assert.equal(before.images[0][0],originalId);
  pass('2번째 기록 저장 시 원본 256회·사진 바이트 보존, 신규 이력 0·사진 없음');
  await settings();
- const [download]=await Promise.all([page.waitForEvent('download',{timeout:30000}),page.locator('#export-json').click()]);
+ const [download]=await Promise.all([page.waitForEvent('download',{timeout:30000}),page.locator('#export-json').click().then(()=>page.locator('#wrong-backup-continue').click())]);
  backupPath=await download.path();assert.ok(backupPath);
  full=JSON.parse(await readFile(backupPath,'utf8'));
  assert.equal(full.format,'uriaimath-offline-backup-v02');

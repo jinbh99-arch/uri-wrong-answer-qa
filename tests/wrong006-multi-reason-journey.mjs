@@ -64,7 +64,7 @@ async function detail(p,id){
 }
 async function backup(p){
  await p.locator('#nav-settings').click();
- const [download]=await Promise.all([p.waitForEvent('download',{timeout:25000}),p.locator('#export-json').click()]);
+ const [download]=await Promise.all([p.waitForEvent('download',{timeout:25000}),p.locator('#export-json').click().then(()=>p.locator('#wrong-backup-continue').click())]);
  return await readFile(await download.path());
 }
 async function restore(p,bytes){
@@ -189,7 +189,7 @@ try {
  });
  assert.equal(warning,idMulti);
  const blockedDownload=B.waitForEvent('download',{timeout:1500});
- await B.locator('#export-json').click();
+ await B.locator('#export-json').click().then(()=>B.locator('#wrong-backup-continue').click());
  await assert.rejects(blockedDownload,/Timeout/,'손상된 후보가 있는 기록은 전체 백업을 내려받을 수 없어야 합니다.');
  assert.equal((await snapshot(B)).records.length,3);
  // Restore the original clean authenticated backup, then verify no corrupt value persisted.

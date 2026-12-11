@@ -44,7 +44,10 @@ async function state(page){
 }
 async function exportBackup(page){
  await page.locator('#nav-settings').click();
- const [download]=await Promise.all([page.waitForEvent('download',{timeout:30000}),page.locator('#export-json').click()]);
+ await page.locator('#export-json').click();
+ // Since PR #85 the app asks for informed consent before a plaintext photo backup.
+ await page.locator('#wrong-backup-confirm:not([hidden])').waitFor({timeout:15000});
+ const [download]=await Promise.all([page.waitForEvent('download',{timeout:30000}),page.locator('#wrong-backup-continue').click()]);
  const p=await download.path();
  const parsed=JSON.parse(await readFile(p,'utf8'));
  assert.equal(parsed.format,'uriaimath-offline-backup-v02');

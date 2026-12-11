@@ -83,7 +83,7 @@ async function backup(p){
  await p.locator('#nav-settings').click();
  await p.locator('#export-json').scrollIntoViewIfNeeded();
  await visual(p,'08_backup-settings_390.png');
- const [file]=await Promise.all([p.waitForEvent('download',{timeout:30000}),p.locator('#export-json').click()]);
+ const [file]=await Promise.all([p.waitForEvent('download',{timeout:30000}),p.locator('#export-json').click().then(()=>p.locator('#wrong-backup-continue').click())]);
  return readFile(await file.path());
 }
 async function restore(p,bytes){
