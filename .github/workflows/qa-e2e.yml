@@ -124,7 +124,7 @@ jobs:
   # A stable PASS here is evidence of repetitions, not proof that earlier flakiness was fixed.
   wrong009-stability:
     if: github.ref == 'refs/heads/feature/wrong010-multisubject-home-copy-20261110'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - name: Checkout exact source SHA
@@ -168,7 +168,7 @@ jobs:
           if-no-files-found: ignore
 
   qa-e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     services:
       qa39_postgres:
@@ -411,7 +411,7 @@ jobs:
     # GitHub Actions downloadable source artifact; never a deployed preview or main change.
     needs: [qa-e2e, wrong009-stability]
     if: github.ref == 'refs/heads/feature/wrong010-multisubject-home-copy-20261110'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Checkout the same exact commit as passing browser QA
