@@ -55,7 +55,7 @@ try {
   pass('가상 사진 포함 UI 등록 및 IndexedDB 재읽기', '기록 1, 사진 '+beforePhoto.bytes.length+' bytes');
 
   await a.locator('#nav-settings').click();
-  const [download] = await Promise.all([a.waitForEvent('download',{timeout:25000}),a.locator('#export-json').click()]);
+  const [download] = await Promise.all([a.waitForEvent('download',{timeout:25000}),a.locator('#export-json').click().then(()=>a.locator('#wrong-backup-continue').click())]);
   const path=await download.path();
   assert.ok(path,'다운로드된 JSON 파일 경로 없음');
   const data=JSON.parse(await readFile(path,'utf8'));

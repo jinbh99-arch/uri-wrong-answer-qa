@@ -109,7 +109,7 @@ try{
  assert.match(await a.locator('#v06-review-latest').innerText(),/스스로 설명|도움/);
  pass('홈 복습 관찰 집계와 최신 이력에 실제 저장된 2회 연결');
  await settings();
- const [download]=await Promise.all([a.waitForEvent('download',{timeout:30000}),a.locator('#export-json').click()]);
+ const [download]=await Promise.all([a.waitForEvent('download',{timeout:30000}),a.locator('#export-json').click().then(()=>a.locator('#wrong-backup-continue').click())]);
  backupPath=await download.path();backup=JSON.parse(await readFile(backupPath,'utf8'));
  assert.equal(backup.records.length,1);
  assert.equal(backup.records[0].followupHistory.length,2);

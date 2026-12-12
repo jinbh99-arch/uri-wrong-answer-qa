@@ -128,7 +128,7 @@ try{
  pass('새 기록에서 원본으로 되돌아가기');
 
  await p.locator('#nav-settings').click();
- const [full]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.locator('#export-json').click()]);
+ const [full]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.locator('#export-json').click().then(()=>p.locator('#wrong-backup-continue').click())]);
  const backup=JSON.parse(await readFile(await full.path(),'utf8'));
  assert.equal(backup.records.length,2);
  assert.equal(backup.records.find(x=>x.id===id).practiceHistory.length,256);

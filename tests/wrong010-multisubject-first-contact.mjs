@@ -35,9 +35,10 @@ try{
  for(const [p,width] of [[parent,390],[child,320]]){
   await p.goto(BASE,{waitUntil:'domcontentloaded'});
   await p.locator('#page-home:visible').waitFor();
-  const header=await p.locator('.hero-text').innerText();
+  // PR #93 replaced the old .hero-text banner with the level-site style hero + start card.
+  await p.locator('.u-hero').waitFor();
+  const header=await p.locator('.v08-start').innerText();
   for(const [,label] of SUBJECTS)assert.ok(header.includes(label),'home introduction lacks '+label);
-  assert.match(header,/수학 시범 전용/);
   assert.match(await p.locator('#nav-concepts').innerText(),/수학.*시범/);
   assert.match(await p.locator('#v08-start-title').innerText(),/틀린 문제 사진/);
   assert.match(await p.locator('.v08-start').innerText(),/과목별로 찾아볼/);
@@ -73,7 +74,7 @@ try{
  pass('390px 실제 오답 등록 UI에서 5과목 합성 5건·기존 ID 저장');
 
  await parent.locator('#nav-home').click();
- assert.match(await parent.locator('.hero-text').innerText(),/수학·국어·영어·과학·사회/);
+ assert.match(await parent.locator('.v08-start').innerText(),/수학·국어·영어·과학·사회/);
  const baseline=JSON.stringify(await stored(parent));
  for(const [code] of SUBJECTS){
   await parent.locator('#nav-records').click();

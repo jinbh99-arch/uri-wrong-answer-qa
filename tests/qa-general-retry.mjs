@@ -140,7 +140,7 @@ try{
  await page.reload();
  await page.locator('#nav-settings').click();
  const [download]=await Promise.all([
-  page.waitForEvent('download',{timeout:30000}),page.locator('#export-json').click()
+  page.waitForEvent('download',{timeout:30000}),page.locator('#export-json').click().then(()=>page.locator('#wrong-backup-continue').click())
  ]);
  const path=await download.path();
  const json=JSON.parse(await readFile(path,'utf8'));

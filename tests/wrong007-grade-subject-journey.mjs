@@ -43,7 +43,7 @@ async function detail(p,id){
 }
 async function backup(p){
  await p.locator('#nav-settings').click();
- const [download]=await Promise.all([p.waitForEvent('download',{timeout:25000}),p.locator('#export-json').click()]);
+ const [download]=await Promise.all([p.waitForEvent('download',{timeout:25000}),p.locator('#export-json').click().then(()=>p.locator('#wrong-backup-continue').click())]);
  return await readFile(await download.path());
 }
 async function restore(p,bytes){

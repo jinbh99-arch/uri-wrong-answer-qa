@@ -144,7 +144,7 @@ try{
  pass('상세 3정보 구분 및 부모 보고서의 동일 ID 분류/추정/관찰 현황 분리');
 
  await A.locator('#nav-settings').click();
- const [download]=await Promise.all([A.waitForEvent('download',{timeout:25000}),A.locator('#export-json').click()]);
+ const [download]=await Promise.all([A.waitForEvent('download',{timeout:25000}),A.locator('#export-json').click().then(()=>A.locator('#wrong-backup-continue').click())]);
  const bytes=await readFile(await download.path()),doc=JSON.parse(bytes.toString());
  assert.equal(doc.records.length,3);assert.equal(Object.keys(doc.photos).length,1);
  assert.equal(doc.records.find(r=>r.id===idA).reason,'unknown');

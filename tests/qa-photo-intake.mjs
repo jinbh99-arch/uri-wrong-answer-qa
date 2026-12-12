@@ -70,7 +70,7 @@ try{
  assert.equal(await p.locator('#page-detail').isVisible(),true);
  pass('새로고침 후 사진만 기록·바이트 유지, 상세 화면 진입');
  await p.locator('#nav-settings').click();
- const [download]=await Promise.all([p.waitForEvent('download',{timeout:30000}),p.locator('#export-json').click()]);
+ const [download]=await Promise.all([p.waitForEvent('download',{timeout:30000}),p.locator('#export-json').click().then(()=>p.locator('#wrong-backup-continue').click())]);
  const backupPath=await download.path(),backup=JSON.parse(await readFile(backupPath,'utf8'));
  assert.equal(backup.records.length,1);
  assert.ok(backup.photos[saved.rows[0].id]);
