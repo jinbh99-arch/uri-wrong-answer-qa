@@ -497,7 +497,15 @@ body.v08-adding .u-tag,body.v08-adding .u-note{display:none}
   <p class="small" id="ocr-status" role="status">사진을 선택하면 OCR 버튼이 활성화됩니다. 인터넷이 없는 환경에서는 직접 입력하세요.</p>
     <details class="v13-checklist" id="ai-ocr-box"><summary>🤖 내 AI로 더 정확하게 읽기 (선택 · 부모용)</summary>
    <p class="small">손글씨·분수·수식은 위 기본 인식보다 AI가 훨씬 잘 읽어요. <strong>부모님이 가진 AI 키</strong>(Gemini·ChatGPT·Claude 중 하나)를 넣으면, <strong>잘라 낸 문제 부분 사진만</strong> 그 AI 회사로 보내 글자를 읽어요. 키는 이 기기에만 저장되고 우리 서버는 없어요.</p>
-   <p class="small">⚠️ 이름·학교명이 보이지 않게 문제 부분만 잘라 주세요. <strong>Gemini 무료 키</strong>는 보낸 내용이 구글 서비스 개선에 쓰일 수 있고 18세 미만 사용이 허용되지 않아요. 부모님만 쓰고, 가능하면 결제를 연결한 키를 쓰세요.</p>
+   <p class="small">⚠️ 이름·학교명이 보이지 않게 문제 부분만 잘라 주세요. <strong>Gemini 무료 키</strong>는 보낸 내용이 구글 서비스 개선에 쓰일 수 있고 18세 미만 사용이 허용되지 않아요. 부모님만 쓰세요. 더 조심하고 싶으면 결제를 연결한 키(보낸 내용을 학습에 쓰지 않음)를 쓸 수도 있어요.</p>
+   <div class="notice" id="ai-free-guide"><strong>추천: Gemini 무료 키 (추가 비용 없음)</strong>
+    <ol class="small" style="margin:6px 0 8px 18px;padding:0">
+     <li>아래 <b>🔑 Gemini 무료 키 받기</b>를 누르면 구글 AI Studio가 새 창으로 열려요. 구글 계정으로 로그인하세요(처음이면 약관 동의).</li>
+     <li><b>Create API key</b>(API 키 만들기)를 누르고, 생긴 키 옆 <b>복사</b> 버튼을 누르세요. 처음 쓰는 계정은 키가 이미 만들어져 있을 수 있어요.</li>
+     <li>이 화면으로 돌아와 <b>📋 붙여 넣기</b>(또는 'AI 키' 칸에 길게 눌러 붙여 넣기) 후 <b>키 저장</b>을 누르세요.</li>
+    </ol>
+    <div class="row"><a class="secondary" id="ai-get-key" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">🔑 Gemini 무료 키 받기</a><button class="secondary" id="ai-key-paste" type="button">📋 붙여 넣기</button></div>
+   </div>
    <div class="two-col">
     <div><label class="field" for="ai-provider">AI 종류</label><select class="control" id="ai-provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI (ChatGPT)</option><option value="anthropic">Anthropic (Claude)</option></select></div>
     <div><label class="field" for="ai-model">모델 이름 (그대로 두어도 돼요)</label><input class="control" id="ai-model" autocomplete="off" spellcheck="false"/></div>
@@ -1952,6 +1960,10 @@ $('ai-provider').addEventListener('change',()=>{$('ai-model').value=AIOCR_MODELS
 $('ai-key-save').onclick=()=>{const key=$('ai-key').value.trim();if(!key)return notify('AI 키를 붙여 넣으세요.');
  try{localStorage.setItem(AIOCR_KEY,JSON.stringify({provider:$('ai-provider').value,model:$('ai-model').value.trim()||AIOCR_MODELS[$('ai-provider').value],key}))}catch{return notify('이 브라우저에 저장할 수 없어요.')}
  aiOcrFill();notify('AI 키를 이 기기에 저장했어요.')};
+$('ai-get-key').addEventListener('click',()=>{if($('ai-provider').value!=='gemini'){$('ai-provider').value='gemini';$('ai-model').value=AIOCR_MODELS.gemini}$('ai-ocr-status').textContent='새 창에서 키를 복사한 뒤 이 화면으로 돌아와 붙여 넣고 \'키 저장\'을 누르세요.'});
+$('ai-key-paste').onclick=async()=>{let t='';try{t=(await navigator.clipboard.readText()||'').trim()}catch{}
+ if(!t){$('ai-key').focus();return notify('붙여 넣기를 못 했어요. \'AI 키\' 칸을 길게 눌러 붙여 넣으세요.')}
+ $('ai-key').value=t;notify('키를 붙여 넣었어요. \'키 저장\'을 누르세요.')};
 $('ai-key-forget').onclick=()=>{try{localStorage.removeItem(AIOCR_KEY)}catch{}aiOcrFill();notify('AI 키를 지웠어요.')};
 async function aiOcrShrink(blob){
  const bmp=await createImageBitmap(blob);const max=1600,r=Math.min(1,max/Math.max(bmp.width,bmp.height));
