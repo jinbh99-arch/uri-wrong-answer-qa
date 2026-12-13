@@ -15,6 +15,23 @@ await page.locator('#nav-add').click();
 await page.locator('#take-photo').setInputFiles({name:'p.png',mimeType:'image/png',buffer:PNG});
 await page.waitForFunction(()=>document.querySelector('#v08-photo-ready')?.textContent?.includes('사진 선택 완료'),null,{timeout:10000});
 await page.locator('#ai-ocr-box summary').click();
+// 무료 키 안내: 새 창 링크, Gemini 선택, 붙여 넣기
+const link=page.locator('#ai-get-key');
+assert.equal(await link.getAttribute('href'),'https://aistudio.google.com/apikey');
+assert.equal(await link.getAttribute('target'),'_blank');
+assert.match(await link.getAttribute('rel'),/noopener/);
+await page.locator('#ai-provider').selectOption('openai');
+await ctx.route('https://aistudio.google.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<p>ok</p>'}));
+const [popup]=await Promise.all([ctx.waitForEvent('page'),link.click()]);
+await popup.close();
+assert.equal(await page.locator('#ai-provider').inputValue(),'gemini');
+assert.equal(await page.locator('#ai-model').inputValue(),'gemini-3.8-flash');
+// 클립보드는 가짜로 바꿔 시험(실제 휴대폰 권한 창 시험 아님)
+await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:async()=>'  AIza-test-key  '}})});
+await page.locator('#ai-key-paste').click();
+assert.equal(await page.locator('#ai-key').inputValue(),'AIza-test-key');
+await page.locator('#ai-key').fill('');
+console.log('PASS 무료 키 안내·새 창·붙여 넣기');
 // 키 없이 누르면 안내만
 await page.locator('#ai-ocr-run').click();
 assert.equal(await page.locator('#ocr-preview').inputValue(),'');
