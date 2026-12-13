@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: ['index.html','tests/qa-ai-key-ocr.mjs','tests/qa-mobile-ocr.mjs','.github/workflows/wrong-ai-key-ocr.yml']
+    paths: ['index.html','tests/qa-ai-key-ocr.mjs','tests/qa-mobile-ocr.mjs','tests/qa-pc-camera.mjs','.github/workflows/wrong-ai-key-ocr.yml']
 permissions:
   contents: read
 jobs:
@@ -25,3 +25,4 @@ jobs:
           sleep 2
           node tests/qa-ai-key-ocr.mjs
           node tests/qa-mobile-ocr.mjs
+          node tests/qa-pc-camera.mjs
