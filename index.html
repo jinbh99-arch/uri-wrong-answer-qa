@@ -495,6 +495,17 @@ body.v08-adding .u-tag,body.v08-adding .u-note{display:none}
   <p class="small">보정은 글자 인식에 전달하는 임시 이미지만 바꿉니다. 저장되는 원본 문제 사진은 바뀌지 않으며, 흐린 연필 글씨는 오히려 덜 보일 수 있어 원본 색상과 비교해 선택하세요.</p>
   <div class="row"><button class="secondary" id="ocr-run" type="button" disabled>🔍 선택 영역에서 글자 읽기</button><button class="secondary" id="ocr-apply" type="button" disabled>↘ 문제 내용에 추가</button><button class="secondary" id="ocr-replace" type="button" disabled>⇄ 기존 문장 교체</button></div>
   <p class="small" id="ocr-status" role="status">사진을 선택하면 OCR 버튼이 활성화됩니다. 인터넷이 없는 환경에서는 직접 입력하세요.</p>
+    <details class="v13-checklist" id="ai-ocr-box"><summary>🤖 내 AI로 더 정확하게 읽기 (선택 · 부모용)</summary>
+   <p class="small">손글씨·분수·수식은 위 기본 인식보다 AI가 훨씬 잘 읽어요. <strong>부모님이 가진 AI 키</strong>(Gemini·ChatGPT·Claude 중 하나)를 넣으면, <strong>잘라 낸 문제 부분 사진만</strong> 그 AI 회사로 보내 글자를 읽어요. 키는 이 기기에만 저장되고 우리 서버는 없어요.</p>
+   <p class="small">⚠️ 이름·학교명이 보이지 않게 문제 부분만 잘라 주세요. <strong>Gemini 무료 키</strong>는 보낸 내용이 구글 서비스 개선에 쓰일 수 있고 18세 미만 사용이 허용되지 않아요. 부모님만 쓰고, 가능하면 결제를 연결한 키를 쓰세요.</p>
+   <div class="two-col">
+    <div><label class="field" for="ai-provider">AI 종류</label><select class="control" id="ai-provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI (ChatGPT)</option><option value="anthropic">Anthropic (Claude)</option></select></div>
+    <div><label class="field" for="ai-model">모델 이름 (그대로 두어도 돼요)</label><input class="control" id="ai-model" autocomplete="off" spellcheck="false"/></div>
+   </div>
+   <label class="field" for="ai-key">AI 키</label><input class="control" id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="키를 붙여 넣으세요"/>
+   <div class="row"><button class="secondary" id="ai-key-save" type="button">키 저장</button><button class="secondary" id="ai-key-forget" type="button">키 지우기</button><button class="secondary" id="ai-ocr-run" type="button">🤖 내 AI로 글자 읽기</button></div>
+   <p class="small" id="ai-ocr-status" role="status">키를 저장하면 '내 AI로 글자 읽기'를 쓸 수 있어요. 결과는 아래 'OCR 결과 직접 수정' 칸에 들어가요.</p>
+  </details>
   <details class="v13-checklist" id="v13-ocr-checklist"><summary>🔍 사진과 OCR 결과를 비교할 때 확인할 5가지</summary><p class="small">① 숫자와 자릿수 ② 더하기·빼기·곱하기·나누기 기호 ③ 분자·분모·분수선 ④ 괄호·단위·부등호 ⑤ 도형·표·그림에 빠진 조건. <strong>OCR은 정답 채점이나 오답 원인 판정이 아닙니다.</strong></p></details>
 <label class="field" for="ocr-preview">OCR 결과 직접 수정 (이곳에서 글자·숫자·기호를 고치세요)</label>
   <textarea id="ocr-preview" class="ocr-preview control notes" maxlength="3000" readonly placeholder="OCR 인식 결과가 나오면 이곳에서 직접 수정할 수 있습니다."></textarea>
@@ -1928,6 +1939,63 @@ $('ocr-replace').onclick=async()=>{
  v12ApplyOcrText(draft);
 };
 
+
+// ====================== 내 AI 키로 글자 읽기 (선택, 부모용, 2026-12-13) ======================
+// 키는 이 기기 localStorage에만 둔다. 잘라 낸 문제 사진만 부모가 고른 AI 회사로 보낸다. 결과는 기존 OCR 미리보기 칸에 넣어 부모가 확인 후 적용.
+const AIOCR_KEY='uriwrong-ai-key-v1';
+const AIOCR_MODELS={gemini:'gemini-3.8-flash',openai:'gpt-5-mini',anthropic:'claude-haiku-5-5'};
+const AIOCR_PROMPT='초등학생 문제집·시험지 사진입니다. 사진 속 문제 내용을 그대로 옮겨 적어 주세요. 분수는 3/4처럼, 곱하기는 ×, 나누기는 ÷로 적고, 보기 번호와 단위도 빠뜨리지 마세요. 그림·도형·표는 [그림: 짧은 설명]으로 적어 주세요. 아이가 쓴 답이 보이면 마지막 줄에 "아이 답: ..."으로 적어 주세요. 사람 이름·학교명은 적지 마세요. 설명이나 풀이는 쓰지 말고 옮겨 적은 글만 답하세요.';
+function aiOcrLoad(){try{return JSON.parse(localStorage.getItem(AIOCR_KEY)||'null')}catch{return null}}
+function aiOcrFill(){const c=aiOcrLoad();const p=c?.provider||'gemini';$('ai-provider').value=p;$('ai-model').value=c?.model||AIOCR_MODELS[p];$('ai-key').value=c?.key||'';
+ $('ai-ocr-status').textContent=c?.key?`저장된 키: ${$('ai-provider').selectedOptions[0].textContent} (이 기기에만 있어요)`:'키를 저장하면 \'내 AI로 글자 읽기\'를 쓸 수 있어요. 결과는 아래 \'OCR 결과 직접 수정\' 칸에 들어가요.'}
+$('ai-provider').addEventListener('change',()=>{$('ai-model').value=AIOCR_MODELS[$('ai-provider').value]});
+$('ai-key-save').onclick=()=>{const key=$('ai-key').value.trim();if(!key)return notify('AI 키를 붙여 넣으세요.');
+ try{localStorage.setItem(AIOCR_KEY,JSON.stringify({provider:$('ai-provider').value,model:$('ai-model').value.trim()||AIOCR_MODELS[$('ai-provider').value],key}))}catch{return notify('이 브라우저에 저장할 수 없어요.')}
+ aiOcrFill();notify('AI 키를 이 기기에 저장했어요.')};
+$('ai-key-forget').onclick=()=>{try{localStorage.removeItem(AIOCR_KEY)}catch{}aiOcrFill();notify('AI 키를 지웠어요.')};
+async function aiOcrShrink(blob){
+ const bmp=await createImageBitmap(blob);const max=1600,r=Math.min(1,max/Math.max(bmp.width,bmp.height));
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*r);c.height=Math.round(bmp.height*r);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+ const out=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.9));const buf=new Uint8Array(await out.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=0x8000)s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));return btoa(s)}
+async function aiOcrCall(cfg,b64){
+ const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),60000);
+ try{let res,j;
+  if(cfg.provider==='gemini'){
+   res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({contents:[{parts:[{text:AIOCR_PROMPT},{inline_data:{mime_type:'image/jpeg',data:b64}}]}]})});
+   j=await res.json().catch(()=>({}));if(!res.ok)throw Error(j?.error?.message||('HTTP '+res.status));
+   return (j?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim()}
+  if(cfg.provider==='openai'){
+   res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:cfg.model,messages:[{role:'user',content:[{type:'text',text:AIOCR_PROMPT},{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+b64}}]}]})});
+   j=await res.json().catch(()=>({}));if(!res.ok)throw Error(j?.error?.message||('HTTP '+res.status));
+   return String(j?.choices?.[0]?.message?.content||'').trim()}
+  res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.model,max_tokens:2000,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:AIOCR_PROMPT}]}]})});
+  j=await res.json().catch(()=>({}));if(!res.ok)throw Error(j?.error?.message||('HTTP '+res.status));
+  return (j?.content||[]).map(p=>p.text||'').join('').trim();
+ }finally{clearTimeout(t)}}
+$('ai-ocr-run').onclick=async()=>{
+ const cfg=aiOcrLoad();if(!cfg?.key)return notify('먼저 AI 키를 저장하세요.');
+ if(ocrBusy||!image)return notify('먼저 사진을 선택하고 문제 부분을 잘라 주세요.');
+ const allowed=await confirmBox('내 AI로 글자 읽기',`잘라 낸 문제 부분 사진을 ${$('ai-provider').selectedOptions[0]?.textContent||cfg.provider}로 보내요. 이름·학교명이 보이지 않는지 확인했나요?`);
+ if(!allowed)return;
+ ocrBusy=true;const rev=ocrImageRevision;const st=$('ai-ocr-status');
+ $('ai-ocr-run').disabled=true;$('ocr-run').disabled=true;$('ocr-apply').disabled=true;$('ocr-replace').disabled=true;$('ocr-preview').readOnly=true;$('ocr-reviewed').checked=false;
+ st.textContent='AI가 읽는 중이에요…';
+ try{
+  const original=await photoBlob();if(!(original instanceof Blob))throw Error('사진 영역을 읽지 못했어요');
+  const blob=await v228PrepareOcrImage(original,$('ocr-turn').value,$('ocr-enhance').value);
+  const b64=await aiOcrShrink(blob);
+  if(rev!==ocrImageRevision||route!=='add')return;
+  const str=(await aiOcrCall(cfg,b64)).slice(0,3000);
+  if(rev!==ocrImageRevision||route!=='add')return;
+  if(!str)throw Error('AI가 글자를 찾지 못했어요');
+  ocrExtracted=str;$('ocr-preview').value=str;$('ocr-preview').readOnly=false;$('ocr-apply').disabled=false;$('ocr-replace').disabled=false;
+  st.textContent=`🤖 ${str.length}자를 읽었어요. 아래 칸에서 사진과 비교해 고친 뒤 적용 버튼을 눌러 주세요.`;
+  $('ocr-status').textContent='AI가 읽은 결과를 아래 칸에 넣었어요. 확인 후 적용하세요.';
+ }catch(e){if(rev!==ocrImageRevision)return;const m=String(e?.name==='AbortError'?'시간 초과':(e?.message||e)).slice(0,160);st.textContent='⚠️ AI 읽기 실패: '+m+' · 키·모델 이름을 확인하거나 직접 입력하세요.'}
+ finally{ocrBusy=false;$('ai-ocr-run').disabled=false;$('ocr-run').disabled=!image}
+};
+aiOcrFill();
+$('ai-ocr-box').addEventListener('toggle',()=>{if($('ai-ocr-box').open)aiOcrFill()});
 
 // ====================== v0.5 extension: parent-led follow-up, no diagnosis ======================
 function localToday(){const d=new Date();return String(d.getFullYear())+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}

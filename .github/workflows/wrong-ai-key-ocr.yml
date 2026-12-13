@@ -1,0 +1,27 @@
+name: 내 AI 키로 글자 읽기 시험
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['index.html','tests/qa-ai-key-ocr.mjs','tests/qa-mobile-ocr.mjs','.github/workflows/wrong-ai-key-ocr.yml']
+permissions:
+  contents: read
+jobs:
+  ai-key-ocr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 브라우저 준비
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: 시험
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/http.log 2>&1 &
+          sleep 2
+          node tests/qa-ai-key-ocr.mjs
+          node tests/qa-mobile-ocr.mjs
